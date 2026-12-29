@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<!--/* Shown for any request that fails. It never shows the error itself. */-->
+<head th:replace="~{layout :: head('Problem')}"><title>Problem</title></head>
+<body>
+<main th:switch="${status}">
+  <h1 th:case="403">You can't do that</h1>
+  <h1 th:case="404">Page not found</h1>
+  <h1 th:case="*">Something went wrong</h1>
+  <p th:case="403">Your role doesn't allow this action.</p>
+  <p th:case="404">Check the address, or start again from Home.</p>
+  <p th:case="*">Nothing was saved. Please try again.</p>
+  <p><a th:href="@{/}">Back to Home</a></p>
+</main>
+</body>
+</html>

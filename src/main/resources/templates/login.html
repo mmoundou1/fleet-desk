@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{layout :: head('Sign in')}"><title>Sign in</title></head>
+<body>
+<main>
+  <h1>Fleet Desk</h1>
+  <p class="message" role="status" th:if="${message}" th:text="${message}">Message</p>
+  <p><a class="button" th:href="@{/oauth2/authorization/google}">Sign in with Google</a></p>
+</main>
+</body>
+</html>

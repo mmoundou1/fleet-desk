@@ -1,0 +1,13 @@
+# For your own computer only: mvn spring-boot:run -Dspring-boot.run.profiles=local
+# Matches the database in compose.yaml.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/fleetdesk
+    username: fleetdesk
+    password: fleetdesk
+
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false                  # Safari refuses secure cookies on http://localhost
