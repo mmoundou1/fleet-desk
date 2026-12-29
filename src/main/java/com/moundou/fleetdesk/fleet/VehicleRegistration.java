@@ -4,6 +4,8 @@ import com.moundou.fleetdesk.identity.AuditLog;
 import com.moundou.fleetdesk.identity.Permissions;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -37,6 +39,40 @@ public class VehicleRegistration {
 
     /** @param actor the employee who clicked Save */
     public RegistrationOutcome register(UUID actor, VehicleForm form) {
-        throw new UnsupportedOperationException("Yours to write");
+
+        CheckedForm result = VehicleFormChecker.check(form);
+
+        switch(result) {
+
+            case CheckedForm.Valid valid -> {
+
+                Map<String, String> errors = new HashMap<>();
+                UUID vehicleId = UUID.randomUUID();
+                UUID auditId = UUID.randomUUID();
+                boolean fleetIdTaken = vehicles.fleetIdTaken(valid.vehicle().fleetId());
+                boolean registrationNumberTaken = vehicles.registrationNumberTaken(valid.vehicle().registrationNumber());
+                boolean insertIfFree = vehicles.insertIfFree(vehicleId, valid.vehicle());
+
+                if (insertIfFree) {
+                    audit.record(actor, "vehicle_registered", auditId);
+                    return new RegistrationOutcome.Registered(vehicleId, valid.vehicle().fleetId());
+                }
+                else {
+                    if(fleetIdTaken)
+                        errors.put("fleetIdTaken", valid.vehicle().fleetId());
+                    if(registrationNumberTaken)
+                            errors.put("registrationNumberTaken", valid.vehicle().registrationNumber());
+
+                    return new RegistrationOutcome.Rejected(errors);
+                }
+
+            }
+            case CheckedForm.Invalid invalid ->  {
+                return new RegistrationOutcome.Rejected(invalid.errors());
+            }
+
+        }
+
     }
+
 }
