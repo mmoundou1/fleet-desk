@@ -36,7 +36,7 @@ class ApplicationIT {
     @Test
     void startupAppliesEveryMigration() {
         assertThat(jdbc.sql("SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank")
-                .query(String.class).list()).containsExactly("1", "2");
+                .query(String.class).list()).containsExactly("1", "2", "3");
     }
 
     @Test
