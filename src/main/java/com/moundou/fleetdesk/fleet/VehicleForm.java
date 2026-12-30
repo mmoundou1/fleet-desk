@@ -11,4 +11,9 @@ package com.moundou.fleetdesk.fleet;
  */
 public record VehicleForm(String fleetId, String registrationNumber, String make, String model, String year,
                           String category, String seats, String dailyRate, String mileage, String fuelLevel) {
+
+    /** The form before anything has been typed. */
+    public static VehicleForm empty() {
+        return new VehicleForm(null, null, null, null, null, null, null, null, null, null);
+    }
 }

@@ -7,6 +7,7 @@
   <h1 th:text="${'Hello, ' + employee.displayName()}">Hello</h1>
   <p>Your roles:</p>
   <ul><li th:each="role : ${employee.roles()}" th:text="${role.label()}">Rental agent</li></ul>
+  <p th:if="${mayRegisterVehicles}"><a class="button" th:href="@{/vehicles/new}">Register a vehicle</a></p>
 </main>
 </body>
 </html>

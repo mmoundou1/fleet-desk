@@ -27,12 +27,13 @@ public class Permissions {
 
     /**
      * Returns quietly if the employee is active and holds at least one of the roles.
-     * Otherwise logs the attempt (SEC-2) and throws.
+     * Otherwise logs the attempt (SEC-2) and throws. At least one role must be named: with
+     * none, the call would mean nothing, so it doesn't compile.
      *
      * @param action what they are trying to do, for the log: "register a vehicle"
      */
-    public void requireAny(UUID employeeId, String action, Role... allowed) {
-        List<String> roles = Stream.of(allowed).map(Role::stored).toList();
+    public void requireAny(UUID employeeId, String action, Role first, Role... others) {
+        List<String> roles = Stream.concat(Stream.of(first), Stream.of(others)).map(Role::stored).toList();
         boolean permitted = jdbc.sql("""
                         SELECT EXISTS (SELECT 1 FROM employee JOIN employee_role USING (employee_id)
                                        WHERE employee_id = :id AND status = 'active' AND role IN (:roles))
