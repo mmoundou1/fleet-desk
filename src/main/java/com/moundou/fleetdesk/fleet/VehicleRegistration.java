@@ -13,17 +13,14 @@ import java.util.UUID;
 /**
  * Registers a vehicle (UC-08, Fleet.Profile-1 and -2).
  *
- * <h2>Yours to write</h2>
  * {@code VehicleRegistrationIT} is the specification. The steps, as agreed:
  *
  * <ol>
  *   <li>Is this an active fleet manager? {@link Permissions#requireAny} logs and throws if not.</li>
  *   <li>Is the form valid? Ask {@link VehicleFormChecker}.</li>
- *   <li>Are the fleet ID and the plate free? Ask {@link VehicleRepository}.</li>
  *   <li>Save the vehicle and its audit entry ("vehicle_registered") together, or neither.</li>
  * </ol>
  *
- * Between steps 3 and 4, somebody else can take the same fleet ID.
  * {@link VehicleRepository#insertIfFree} tells you when that has happened: read what it returns.
  */
 @Service
@@ -63,12 +60,12 @@ public class VehicleRegistration {
                     boolean fleetIdTaken = vehicles.fleetIdTaken(valid.vehicle().fleetId());
 
                     if (fleetIdTaken)
-                        errors.put("fleetId", "fleet ID is already taken");
+                        errors.put("fleetId", "is already taken");
 
                     boolean registrationNumberTaken = vehicles.registrationNumberTaken(valid.vehicle().registrationNumber());
 
                     if (registrationNumberTaken)
-                        errors.put("registrationNumber", "registration number is already taken");
+                        errors.put("registrationNumber", "is already taken");
 
                     return new RegistrationOutcome.Rejected(errors);
 

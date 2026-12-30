@@ -1,6 +1,7 @@
 package com.moundou.fleetdesk.fleet;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -9,7 +10,6 @@ import java.util.OptionalInt;
  * Step 2: is every field of the registration form filled in and valid?
  * (Fleet.Profile-1, Fleet.Profile-4)
  *
- * <h2>Yours to write</h2>
  * Pure code: no database, no Spring. {@code VehicleFormCheckerTests} is the specification.
  *
  * <ul>
@@ -34,13 +34,13 @@ final class VehicleFormChecker {
         if (isBlank(fleetId))
             errors.put("fleetId", "must not be blank");
         else
-            fleetId = fleetId.toUpperCase();
+            fleetId = fleetId.toUpperCase(Locale.ROOT);
 
         String registrationNumber = trimmed(form.registrationNumber());
         if (isBlank(registrationNumber))
             errors.put("registrationNumber", "must not be blank");
         else
-            registrationNumber = registrationNumber.toUpperCase();
+            registrationNumber = registrationNumber.toUpperCase(Locale.ROOT);
 
         String make = trimmed(form.make());
         if (isBlank(make))
@@ -61,7 +61,7 @@ final class VehicleFormChecker {
 
         OptionalInt seats = wholeNumber(form.seats(), 1, Integer.MAX_VALUE);
         if (seats.isEmpty())
-            errors.put("seats", "must be at least 1");
+            errors.put("seats", "must be whole number, 1 or more");
 
         OptionalInt dailyRate = Dollars.parseCents(trimmed(form.dailyRate()));
         if (dailyRate.isEmpty() || dailyRate.getAsInt() <= 0)
