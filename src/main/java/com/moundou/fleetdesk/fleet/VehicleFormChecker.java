@@ -2,6 +2,8 @@ package com.moundou.fleetdesk.fleet;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * Step 2: is every field of the registration form filled in and valid?
@@ -28,60 +30,101 @@ final class VehicleFormChecker {
 
         Map<String, String> errors  = new HashMap<>();
 
-        if(form.fleetId().isBlank())
+        String fleetId = trimmed(form.fleetId());
+        if (isBlank(fleetId))
             errors.put("fleetId", "must not be blank");
-        if(form.registrationNumber().isBlank())
+        else
+            fleetId = fleetId.toUpperCase();
+
+        String registrationNumber = trimmed(form.registrationNumber());
+        if (isBlank(registrationNumber))
             errors.put("registrationNumber", "must not be blank");
-        if(form.make() == null)
-            errors.put("make", "must not be null");
-        if(form.model().isBlank())
+        else
+            registrationNumber = registrationNumber.toUpperCase();
+
+        String make = trimmed(form.make());
+        if (isBlank(make))
+            errors.put("make", "must not be blank");
+
+        String model = trimmed(form.model());
+        if (isBlank(model))
             errors.put("model", "must not be blank");
-        if(form.year().isBlank())
-            errors.put("year", "must not be blank");
-        if(form.category() == null)
-            errors.put("category", "must not be blank");
-        if(form.seats().isBlank())
-            errors.put("seats", "must not be blank");
-        if(form.dailyRate().isBlank())
-            errors.put("dailyRate", "must not be blank");
-        if(form.mileage().isBlank())
-            errors.put("mileage", "must not be blank");
-        if(form.fuelLevel().isBlank())
-            errors.put("fuelLevel", "must not be blank");
-        if(Integer.parseInt(form.year()) < 1980 || Integer.parseInt(form.year()) > 2099)
-            errors.put("year", "must be between 1980 and 2099");
-        if(Integer.parseInt(form.seats()) < 1)
-            errors.put("seats", "must be at least 1");
-        if(Dollars.parseCents(form.dailyRate()).getAsInt() < 0)
-            errors.put("dailyRate", "must not be negative");
-        if(Integer.parseInt(form.mileage()) < 0)
-            errors.put("mileage", "must not be negative");
-        if(Integer.parseInt(form.fuelLevel()) < 0 || Integer.parseInt(form.fuelLevel()) > 4)
-            errors.put("fuelLevel", "must be between 0 and 4");
-        if(!form.category().equals(Category.ECONOMY_CAR.name())
-                                                        && !form.category().equals(Category.CARGO_VAN.name())
-                                                        && !form.category().equals(Category.SUV.name())
-                                                        && !form.category().equals(Category.PASSENGER_VAN.name())
-                                                        && !form.category().equals(Category.PICKUP_TRUCK.name())
-                                                        && !form.category().equals(Category.SEDAN.name()))
+
+        Optional<Category> category = parseCategory(form.category());
+        if (category.isEmpty())
             errors.put("category", "must be either economy car, or cargo van, or suv, or passenger van, " +
-                                                                                        "or pickup truck, or sedan");
+                    "or pickup truck, or sedan");
 
+        OptionalInt year = wholeNumber(form.year(), 1980, 2099);
+        if (year.isEmpty())
+            errors.put("year", "must be between 1980 and 2099");
 
-        if(!errors.isEmpty())
+        OptionalInt seats = wholeNumber(form.seats(), 1, Integer.MAX_VALUE);
+        if (seats.isEmpty())
+            errors.put("seats", "must be at least 1");
+
+        OptionalInt dailyRate = Dollars.parseCents(trimmed(form.dailyRate()));
+        if (dailyRate.isEmpty() || dailyRate.getAsInt() <= 0)
+            errors.put("dailyRate", "must be greater than zero");
+
+        OptionalInt mileage = wholeNumber(form.mileage(), 0, Integer.MAX_VALUE);
+        if (mileage.isEmpty())
+            errors.put("mileage", "must not be negative");
+
+        OptionalInt fuelLevel = wholeNumber(form.fuelLevel(), 0, 4);
+        if (fuelLevel.isEmpty())
+            errors.put("fuelLevel", "must be between 0 and 4");
+
+        if (!errors.isEmpty())
             return new CheckedForm.Invalid(errors);
 
-        return new CheckedForm.Valid(new NewVehicle(form.fleetId(),
-                                            form.registrationNumber(),
-                                            form.make(),
-                                            form.model(),
-                                            Integer.parseInt(form.year()),
-                                            Category.valueOf(form.category()),
-                                            Integer.parseInt(form.seats()),
-                                            Dollars.parseCents(form.dailyRate()).getAsInt(),
-                                            Integer.parseInt(form.mileage()),
-                                            Integer.parseInt(form.fuelLevel())));
+        return new CheckedForm.Valid(new NewVehicle(fleetId,
+                registrationNumber,
+                make,
+                model,
+                year.getAsInt(),
+                category.get(),
+                seats.getAsInt(),
+                dailyRate.getAsInt(),
+                mileage.getAsInt(),
+                fuelLevel.getAsInt()));
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    private static String trimmed(String value) {
+        return value == null ? null : value.trim();
+    }
+
+    /** The number typed, or empty if it isn't a whole number from min to max. */
+    private static OptionalInt wholeNumber(String typed, int min, int max) {
+        if (typed == null || typed.isBlank()) {
+            return OptionalInt.empty();
+        }
+        try {
+            int value = Integer.parseInt(typed.trim());
+            if (value < min || value > max) {
+                return OptionalInt.empty();
+            }
+            return OptionalInt.of(value);
+        } catch (NumberFormatException e) {
+            return OptionalInt.empty();
+        }
 
     }
+
+    private static Optional<Category> parseCategory(String typed) {
+        if (isBlank(typed)) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(Category.valueOf(typed.trim()));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
+
 
 }

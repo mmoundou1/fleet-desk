@@ -2,7 +2,9 @@ package com.moundou.fleetdesk.fleet;
 
 import com.moundou.fleetdesk.identity.AuditLog;
 import com.moundou.fleetdesk.identity.Permissions;
+import com.moundou.fleetdesk.identity.Role;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -38,8 +40,10 @@ public class VehicleRegistration {
     }
 
     /** @param actor the employee who clicked Save */
+    @Transactional
     public RegistrationOutcome register(UUID actor, VehicleForm form) {
 
+        permissions.requireAny(actor, "register vehicle", Role.FLEET_MANAGER);
         CheckedForm result = VehicleFormChecker.check(form);
 
         switch(result) {
@@ -48,22 +52,26 @@ public class VehicleRegistration {
 
                 Map<String, String> errors = new HashMap<>();
                 UUID vehicleId = UUID.randomUUID();
-                UUID auditId = UUID.randomUUID();
-                boolean fleetIdTaken = vehicles.fleetIdTaken(valid.vehicle().fleetId());
-                boolean registrationNumberTaken = vehicles.registrationNumberTaken(valid.vehicle().registrationNumber());
                 boolean insertIfFree = vehicles.insertIfFree(vehicleId, valid.vehicle());
 
                 if (insertIfFree) {
-                    audit.record(actor, "vehicle_registered", auditId);
+                    audit.record(actor, "vehicle_registered", vehicleId);
                     return new RegistrationOutcome.Registered(vehicleId, valid.vehicle().fleetId());
                 }
                 else {
-                    if(fleetIdTaken)
-                        errors.put("fleetIdTaken", valid.vehicle().fleetId());
-                    if(registrationNumberTaken)
-                            errors.put("registrationNumberTaken", valid.vehicle().registrationNumber());
+
+                    boolean fleetIdTaken = vehicles.fleetIdTaken(valid.vehicle().fleetId());
+
+                    if (fleetIdTaken)
+                        errors.put("fleetId", "fleet ID is already taken");
+
+                    boolean registrationNumberTaken = vehicles.registrationNumberTaken(valid.vehicle().registrationNumber());
+
+                    if (registrationNumberTaken)
+                        errors.put("registrationNumber", "registration number is already taken");
 
                     return new RegistrationOutcome.Rejected(errors);
+
                 }
 
             }
