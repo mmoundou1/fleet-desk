@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<!--/* Registering a vehicle (UC-08, Fleet.Profile-1).
+
+  Model:
+    form        VehicleForm          what was typed; VehicleForm.empty() the first time
+    errors      Map<String, String>  field name to message; may be absent
+    categories  Category[]           the choices
+    message     String               flash attribute, after a vehicle is registered; may be absent
+
+  An error is shown after its field's label, so messages read on from it:
+  "Seats" + "must be at least 1".
+*/-->
+<head th:replace="~{layout :: head('Register a vehicle')}"><title>Register a vehicle</title></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main>
+  <h1>Register a vehicle</h1>
+  <p class="message" role="status" th:if="${message}" th:text="${message}">VEH-0061 is registered.</p>
+
+  <form th:action="@{/vehicles}" method="post">
+    <th:block th:replace="~{:: text('fleetId', 'Fleet ID', ${form.fleetId()}, 'text')}"></th:block>
+    <th:block th:replace="~{:: text('registrationNumber', 'Registration number', ${form.registrationNumber()}, 'text')}"></th:block>
+    <th:block th:replace="~{:: text('make', 'Make', ${form.make()}, 'text')}"></th:block>
+    <th:block th:replace="~{:: text('model', 'Model', ${form.model()}, 'text')}"></th:block>
+    <th:block th:replace="~{:: text('year', 'Year', ${form.year()}, 'numeric')}"></th:block>
+
+    <label for="category">Category</label>
+    <select id="category" name="category">
+      <option value="">Choose one</option>
+      <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label()}"
+              th:selected="${c.name() == form.category()}">Sedan</option>
+    </select>
+    <th:block th:replace="~{:: error('category', 'Category')}"></th:block>
+
+    <th:block th:replace="~{:: text('seats', 'Seats', ${form.seats()}, 'numeric')}"></th:block>
+    <th:block th:replace="~{:: text('dailyRate', 'Daily rate in dollars', ${form.dailyRate()}, 'decimal')}"></th:block>
+    <th:block th:replace="~{:: text('mileage', 'Mileage', ${form.mileage()}, 'numeric')}"></th:block>
+
+    <label for="fuelLevel">Fuel level</label>
+    <select id="fuelLevel" name="fuelLevel">
+      <option value="">Choose one</option>
+      <option value="0" th:selected="${form.fuelLevel() == '0'}">Empty</option>
+      <option value="1" th:selected="${form.fuelLevel() == '1'}">One quarter</option>
+      <option value="2" th:selected="${form.fuelLevel() == '2'}">Half</option>
+      <option value="3" th:selected="${form.fuelLevel() == '3'}">Three quarters</option>
+      <option value="4" th:selected="${form.fuelLevel() == '4'}">Full</option>
+    </select>
+    <th:block th:replace="~{:: error('fuelLevel', 'Fuel level')}"></th:block>
+
+    <button type="submit">Save</button>
+  </form>
+</main>
+
+<th:block th:remove="all">
+  <th:block th:fragment="text(name, label, value, keyboard)">
+    <label th:for="${name}" th:text="${label}">Label</label>
+    <input type="text" th:id="${name}" th:name="${name}" th:value="${value}" th:inputmode="${keyboard}" autocomplete="off">
+    <th:block th:replace="~{:: error(${name}, ${label})}"></th:block>
+  </th:block>
+  <p class="error" th:fragment="error(name, label)" th:if="${errors != null and errors.containsKey(name)}"
+     th:id="${name + '-error'}" th:text="${label + ' ' + errors.get(name)}">Seats must be at least 1</p>
+</th:block>
+</body>
+</html>

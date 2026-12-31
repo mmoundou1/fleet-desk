@@ -3,6 +3,7 @@ package com.moundou.fleetdesk.support;
 import org.flywaydb.core.Flyway;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.DynamicPropertyRegistry;
+import org.testcontainers.DockerClientFactory;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import javax.sql.DataSource;
@@ -24,6 +25,10 @@ public final class TestDatabase {
             if (external != null && !external.isBlank()) {
                 dataSource = new DriverManagerDataSource(external);
             } else {
+                if (!DockerClientFactory.instance().isDockerAvailable()) {
+                    throw new IllegalStateException("The slow suite needs a PostgreSQL. Start Docker, or set "
+                            + "IT_DATABASE_URL to a database that may be erased (see the README).");
+                }
                 PostgreSQLContainer container = new PostgreSQLContainer("postgres:16-alpine");
                 container.start();   // removed by Testcontainers when the tests end
                 dataSource = new DriverManagerDataSource(

@@ -25,6 +25,12 @@ You need Java 21, Maven and Docker, plus a Google OAuth client whose redirect ad
     export FIRST_ADMIN_EMAIL=you@gmail.com
     mvn spring-boot:run -Dspring-boot.run.profiles=local
 
+Without Docker, on a Mac with Homebrew's PostgreSQL 16 and Java 21, replace the first line with:
+
+    export JAVA_HOME="$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home"
+    brew services start postgresql@16
+    createuser fleetdesk && createdb -O fleetdesk fleetdesk      # once
+
 Then open http://localhost:8080. `FIRST_ADMIN_EMAIL` registers the first system administrator
 when the database has no employees, and does nothing afterwards.
 
@@ -41,9 +47,12 @@ when the database has no employees, and does nothing afterwards.
     mvn test                           # fast suite: no database
     mvn verify -DskipUnitTests=true    # slow suite: real PostgreSQL, needs Docker
 
-Without Docker, point the slow suite at a PostgreSQL 16 database. **Its contents are erased:**
+Without Docker, point the slow suite at a PostgreSQL 16 database. **Its contents are erased.**
+bank-app reads the same variable, so set it per terminal window rather than in `~/.zshrc`.
 
-    IT_DATABASE_URL='jdbc:postgresql://localhost:5432/fleetdesk_it?user=me' mvn verify -DskipUnitTests=true
+    createdb -O fleetdesk fleetdesk_it                           # once
+    export IT_DATABASE_URL='jdbc:postgresql://localhost:5432/fleetdesk_it?user=fleetdesk'
+    mvn verify -DskipUnitTests=true
 
 ## Rules of the code
 

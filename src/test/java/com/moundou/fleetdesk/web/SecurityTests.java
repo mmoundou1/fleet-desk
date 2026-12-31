@@ -1,5 +1,6 @@
 package com.moundou.fleetdesk.web;
 
+import com.moundou.fleetdesk.fleet.VehicleRegistration;
 import com.moundou.fleetdesk.identity.Employee;
 import com.moundou.fleetdesk.identity.EmployeeSignIn;
 import com.moundou.fleetdesk.identity.Role;
@@ -37,6 +38,7 @@ class SecurityTests {
 
     @Autowired MockMvc mvc;
     @MockitoBean EmployeeSignIn employeeSignIn;
+    @MockitoBean VehicleRegistration registration;
 
     @ParameterizedTest
     @ValueSource(strings = {"/", "/vehicles", "/anything/else"})
