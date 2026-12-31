@@ -20,8 +20,6 @@ import java.util.UUID;
  *   <li>Is the form valid? Ask {@link VehicleFormChecker}.</li>
  *   <li>Save the vehicle and its audit entry ("vehicle_registered") together, or neither.</li>
  * </ol>
- *
- * {@link VehicleRepository#insertIfFree} tells you when that has happened: read what it returns.
  */
 @Service
 public class VehicleRegistration {

@@ -61,7 +61,7 @@ final class VehicleFormChecker {
 
         OptionalInt seats = wholeNumber(form.seats(), 1, Integer.MAX_VALUE);
         if (seats.isEmpty())
-            errors.put("seats", "must be whole number, 1 or more");
+            errors.put("seats", "must be a whole number, 1 or more");
 
         OptionalInt dailyRate = Dollars.parseCents(trimmed(form.dailyRate()));
         if (dailyRate.isEmpty() || dailyRate.getAsInt() <= 0)
@@ -69,7 +69,7 @@ final class VehicleFormChecker {
 
         OptionalInt mileage = wholeNumber(form.mileage(), 0, Integer.MAX_VALUE);
         if (mileage.isEmpty())
-            errors.put("mileage", "must not be negative");
+            errors.put("mileage", "must not be empty");
 
         OptionalInt fuelLevel = wholeNumber(form.fuelLevel(), 0, 4);
         if (fuelLevel.isEmpty())

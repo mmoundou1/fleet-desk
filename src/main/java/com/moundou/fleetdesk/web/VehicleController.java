@@ -17,7 +17,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /**
  * The screen for registering a vehicle (UC-08).
  *
- * <h2>Yours to write</h2>
  * {@code VehicleControllerTests} is the specification, and the comment at the top of
  * {@code vehicle-new.html} lists what the page needs from you.
  *
